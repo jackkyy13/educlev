@@ -611,7 +611,7 @@ footer{border-top:1px solid var(--border);padding:2.2rem 0}
 
     <div class="nav-right">
       <button id="themeBtn" aria-label="Ganti mode gelap/terang"><i data-lucide="moon"></i></button>
-      <a class="btn btn-primary btn-sm nav-cta" href="tryout.html">Masuk Tryout</a>
+      <a class="btn btn-primary btn-sm nav-cta" href="https://jackkyy13.github.io/tryout-educlev/">Masuk Tryout</a>
       <button id="burger" aria-label="Buka menu"><i data-lucide="menu"></i></button>
     </div>
   </div>
@@ -637,7 +637,7 @@ footer{border-top:1px solid var(--border);padding:2.2rem 0}
     <li><a href="#faq">FAQ</a></li>
     <li><a href="#kontak">Kontak</a></li>
   </ul>
-  <a class="btn btn-primary" href="tryout.html">Masuk Tryout EduClev <i data-lucide="arrow-right"></i></a>
+  <a class="btn btn-primary" href="https://jackkyy13.github.io/tryout-educlev/">Masuk Tryout EduClev <i data-lucide="arrow-right"></i></a>
 </div>
 
 <!-- BERANDA / HERO -->
@@ -655,7 +655,7 @@ footer{border-top:1px solid var(--border);padding:2.2rem 0}
         agar setiap orang punya kesempatan untuk memahami ilmu dan meraih potensi terbaiknya.
       </p>
       <div class="hero-cta reveal" style="--d:.18s">
-        <a class="btn btn-primary" href="tryout.html"><i data-lucide="trophy"></i> Masuk Tryout EduClev</a>
+        <a class="btn btn-primary" href="https://jackkyy13.github.io/tryout-educlev/"><i data-lucide="trophy"></i> Masuk Tryout EduClev</a>
         <a class="btn btn-outline" href="#kelas"><i data-lucide="graduation-cap"></i> Lihat Kelas</a>
         <a class="btn btn-outline" href="#daftar">Konsultasi Sekarang <i data-lucide="arrow-right"></i></a>
       </div>
@@ -773,7 +773,7 @@ footer{border-top:1px solid var(--border);padding:2.2rem 0}
         <span class="trophy"><i data-lucide="clipboard-check"></i></span>
         <b>Web Tryout EduClev</b>
         <span>Sudah punya akun? Langsung masuk dan kerjakan tryoutnya.</span>
-        <a class="btn" href="tryout.html">Masuk Tryout EduClev <i data-lucide="arrow-up-right"></i></a>
+        <a class="btn" href="https://jackkyy13.github.io/tryout-educlev/">Masuk Tryout EduClev <i data-lucide="arrow-up-right"></i></a>
         <span class="t-note"><i data-lucide="timer"></i> Nilai keluar otomatis begitu submit</span>
       </div>
     </div>
@@ -1049,7 +1049,7 @@ footer{border-top:1px solid var(--border);padding:2.2rem 0}
           <div><b>Mau kelas berbayar / privat</b><span>Isi form kelas berbayar di website ini, jadwal &amp; biaya dijelasin dulu</span></div>
           <span class="arr"><i data-lucide="arrow-up-right"></i></span>
         </a>
-        <a class="jalur-card" href="tryout.html">
+        <a class="jalur-card" href="https://jackkyy13.github.io/tryout-educlev/">
           <span class="ic"><i data-lucide="trophy"></i></span>
           <div><b>Mau ikut tryout</b><span>Daftar akun dulu di bagian Tryout, terus masuk web tryoutnya</span></div>
           <span class="arr"><i data-lucide="arrow-up-right"></i></span>
@@ -1255,7 +1255,9 @@ function wibParse(s) {      // sel CSV '2026-12-20 08:00' / '2026-12-20' → Dat
 const BULAN_PENDEK = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
 function fmtWIB(d) {
   if (!d) return '';
-  const t = new Date(d.getTime() + 7 * 3600000);
+  const dt = (d instanceof Date) ? d : new Date(d); /* cache localStorage menyimpan tanggal sbg string */
+  if (isNaN(dt.getTime())) return '';
+  const t = new Date(dt.getTime() + 7 * 3600000);
   const p = (n) => String(n).padStart(2, '0');
   return t.getUTCDate() + ' ' + BULAN_PENDEK[t.getUTCMonth()] + ' ' + t.getUTCFullYear() +
          ', ' + p(t.getUTCHours()) + '.' + p(t.getUTCMinutes()) + ' WIB';
@@ -1316,9 +1318,11 @@ function mapItems(rows) {
       const buka = wibParse(r.Tanggal_Buka), tutup = wibParse(r.Tanggal_Tutup);
       const stSheet = (r.Status || '').trim().toLowerCase();
       let status;
-      if (buka || tutup) status = statusDariJadwal(buka, tutup);
+      /* Override manual: kalau kolom Status ditulis "Dibuka", itu yang menang
+         walau Tanggal_Buka/Tanggal_Tutup masih di masa depan. */
+      if (stSheet === 'dibuka') status = { kode: 'buka', teks: 'Dibuka' };
+      else if (buka || tutup) status = statusDariJadwal(buka, tutup);
       else if (stSheet === 'segera') status = { kode: 'belum', teks: 'Belum Dibuka' };
-      else if (stSheet === 'dibuka') status = { kode: 'buka', teks: 'Dibuka' };
       else status = { kode: 'always', teks: stSheet ? r.Status : 'Selalu Dibuka' };
       return {
         urutan: Number(r.Urutan) || 0,
@@ -1370,7 +1374,7 @@ function mapPengaturan(rows) {
 function driveImg(raw) {
   const s = String(raw || '').trim();
   if (!s) return '';
-  const m = s.match(/drive\.google\.com\/(?:file\/)?d\/([a-zA-Z0-9_-]{10,})/i);
+  const m = s.match(/drive\.google\.com\/(?:file\/)?d\/([a-zA-Z0-9_-]{10,})/i) || s.match(/[?&]id=([a-zA-Z0-9_-]{10,})/i);
   if (m) return 'https://lh3.googleusercontent.com/d/' + m[1];
   if (/^[a-zA-Z0-9_-]{10,}$/.test(s)) return 'https://lh3.googleusercontent.com/d/' + s;
   return /^https?:\/\//i.test(s) ? s : '';
@@ -1397,9 +1401,9 @@ function terapkanKonten(data) {
   ITEMS = data.kelas || [];
   FORM_CFG = data.form || [];
   PENGATURAN_MAP = data.pengaturan || {};
-  renderBerita(data.berita || []);
-  renderKelas(ITEMS);
-  renderStruktur(data.struktur || []);
+  try { renderBerita(data.berita || []); } catch (e) { console.error('renderBerita:', e); }
+  try { renderKelas(ITEMS); } catch (e) { console.error('renderKelas:', e); }
+  try { renderStruktur(data.struktur || []); } catch (e) { console.error('renderStruktur:', e); }
   // pengaturan bisa mengganti link tryout & QRIS
   if (PENGATURAN_MAP.URL_WEB_TRYOUT) KONFIG.urlTryout = PENGATURAN_MAP.URL_WEB_TRYOUT.trim();
   if (PENGATURAN_MAP.QRIS_URL) IMG_QRIS_AKTIF = PENGATURAN_MAP.QRIS_URL.trim();
@@ -1655,7 +1659,7 @@ function renderStruktur(list) {
     <div class="founder-card reveal in">
       <div class="founder-photo">
         ${fotoFounder
-          ? `<img src="${esc(fotoFounder)}" alt="Foto ${esc(founder.nama)}">`
+          ? `<img src="${esc(fotoFounder)}" alt="Foto ${esc(founder.nama)}" onerror="this.parentElement.innerHTML='<div class=&quot;tim-foto&quot; style=&quot;margin:0;border:none;width:100%;height:100%;border-radius:0;font-size:3rem&quot;>${esc(inisial(founder.nama))}</div>'">`
           : `<div class="tim-foto" style="margin:0;border:none;width:100%;height:100%;border-radius:0;font-size:3rem">${esc(inisial(founder.nama))}</div>`}
       </div>
       <h3>${esc(founder.nama)}</h3>
@@ -2001,7 +2005,13 @@ isiExtraTryout();
   let awal = { berita: DATA_DEMO.berita, kelas: DATA_DEMO.kelas, struktur: DATA_DEMO.struktur, form: [], pengaturan: {} };
   try {
     const cache = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null');
-    if (cache && cache.d) awal = mergeKonten(awal, cache.d);
+    if (cache && cache.d) {
+      (cache.d.kelas || []).forEach((k) => { /* hidupkan lagi tanggal hasil JSON.stringify */
+        if (k.buka)  k.buka  = new Date(k.buka);
+        if (k.tutup) k.tutup = new Date(k.tutup);
+      });
+      awal = mergeKonten(awal, cache.d);
+    }
   } catch (e) { /* cache korup → abaikan */ }
   terapkanKonten(awal);
 
